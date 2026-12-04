@@ -2712,6 +2712,11 @@ function send_stored_file($storedfile, $lifetime=null, $filter=0, $forcedownload
 
     // handle external resource
     if ($storedfile && $storedfile->is_external_file() && !isset($options['sendcachedexternalfile'])) {
+        // Run hook to allow plugins to interfere with file serving, but only on the initial call.
+        if ($recursion === 0 && empty($options['preview'])) {
+            $hook = new \core_files\hook\before_send_stored_file($storedfile, $lifetime, $filter, $forcedownload, $options);
+            \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        }
 
         // Have we been here before?
         $recursion++;
@@ -2729,6 +2734,13 @@ function send_stored_file($storedfile, $lifetime=null, $filter=0, $forcedownload
             return;
         }
         die;
+    }
+
+    // Run hook to allow plugins to interfere with file serving, but only on the initial call
+    // (some external plugins call send_stored_file() again, with sendcachedexternalfile).
+    if ($recursion === 0 && empty($options['preview'])) {
+        $hook = new \core_files\hook\before_send_stored_file($storedfile, $lifetime, $filter, $forcedownload, $options);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
     }
 
     $filename = is_null($filename) ? $storedfile->get_filename() : $filename;
