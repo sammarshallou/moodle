@@ -1,0 +1,10 @@
+issueNumber: MDL-90804
+notes:
+  core_files:
+    - message: >-
+        Added new hook `core_files\hook\before_send_stored_file` so plugins can
+        control what happens when a file from the Moodle filesystem is sent to
+        a user. For example, plugins can audit or restrict access to sensitive
+        files.
+
+      type: improved
